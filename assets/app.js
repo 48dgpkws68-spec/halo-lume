@@ -477,7 +477,7 @@
     navigator.clipboard.writeText(t).then(() => { b.textContent = "✓"; setTimeout(() => b.textContent = l, 1600); });
   }));
 
-  /* formulier (FormSubmit) */
+  /* formulier: FormSubmit (info@strapitec.com) plus sinds 15 dec 2026 een exemplaar naar de eigen ontvanger; één van de twee gelukt = verzonden */
   $$("form[data-fs]").forEach(f => {
     const p = new URLSearchParams(location.search), sub = p.get("onderwerp");
     if (sub) { const m = f.querySelector("[name=bericht]"); if (m && !m.value) m.value = sub + "\n\n"; const s = f.querySelector("[name=_subject]"); if (s) s.value += " · " + sub; }
@@ -488,10 +488,22 @@
       const hp = f.querySelector("[name=_honey]"); if (hp && hp.value) { ev("formulier-spam"); return; }
       const b = f.querySelector("button[type=submit]"), lbl = b.innerHTML; b.disabled = true; b.innerHTML = "…";
       try {
-        const r = await fetch(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), { method: "POST", headers: { Accept: "application/json" }, body: new FormData(f) });
-        const j = await r.json();
-        if (String(j.success) === "true") { f.style.display = "none"; f.nextElementSibling.classList.add("on"); ev("formulier-verzonden"); }
-        else throw new Error(j.message || "fout");
+        const stuur = async (u, body) => {
+          const r = await fetch(u, { method: "POST", headers: { Accept: "application/json" }, body });
+          const j = await r.json();
+          if (String(j.success) !== "true") throw new Error(j.message || "fout");
+        };
+        const eigen = new URLSearchParams();
+        new FormData(f).forEach((v, k) => { if (typeof v === "string" && (k[0] !== "_" || k === "_honey")) eigen.append(k, v); });
+        eigen.append("pagina", location.pathname);
+        const uit = await Promise.allSettled([
+          stuur(f.action.replace("formsubmit.co/", "formsubmit.co/ajax/"), new FormData(f)),
+          stuur("https://formulier.1v1battles.com/sn/strapitec", eigen)
+        ]);
+        const ok = uit.map(x => x.status === "fulfilled");
+        if (!ok[0] && !ok[1]) throw uit[1].reason;
+        f.style.display = "none"; f.nextElementSibling.classList.add("on");
+        ev("formulier-verzonden", { formsubmit: ok[0] ? "ja" : "nee", eigen: ok[1] ? "ja" : "nee" });
       } catch (err) { b.disabled = false; b.innerHTML = lbl; ev("formulier-fout", { fout: String(err && err.message || err).slice(0, 120) }); alert(f.dataset.err); }
     });
   });
