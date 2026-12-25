@@ -367,6 +367,7 @@
     th.forEach(b => b.addEventListener("click", () => {
       th.forEach(x => x.classList.remove("on")); b.classList.add("on");
       main.style.opacity = 0; setTimeout(() => { main.src = b.dataset.full; main.classList.toggle("ph0", b.dataset.cat === "1"); main.style.opacity = 1; }, 180);
+      const il = $(".gal-main .il", g); if (il) { il.textContent = b.dataset.il || ""; il.hidden = !b.dataset.il; }
     }));
     const box = $(".gal-main", g);
     if (!touch) {
