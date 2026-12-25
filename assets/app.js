@@ -456,6 +456,30 @@
     renderSubs(); apply();
   });
 
+  /* documentatie: filter op soort + zoeken (?soort=mast&zoek=...) */
+  $$(".docs").forEach(c => {
+    const gs = $$(".dg", c), chips = $$(".chip[data-s]", c), q = $(".search input", c), empty = $(".empty", c), P = new URLSearchParams(location.search);
+    const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    $$(".dr", c).forEach(r => r._q = norm(r.dataset.q));
+    let s = chips.some(x => x.dataset.s === P.get("soort")) ? P.get("soort") : "all"; q.value = P.get("zoek") || "";
+    const apply = () => {
+      const w = norm(q.value).trim().split(/\s+/).filter(Boolean); let n = 0;
+      gs.forEach(g => { let m = 0; $$(".dr", g).forEach(r => { const ok = (s === "all" || g.dataset.s === s) && w.every(x => r._q.includes(x)); r.style.display = ok ? "" : "none"; if (ok) m++; }); g.style.display = m ? "" : "none"; n += m; });
+      empty.style.display = n ? "none" : "block"; chips.forEach(x => x.classList.toggle("on", x.dataset.s === s));
+    };
+    chips.forEach(x => x.addEventListener("click", () => { s = x.dataset.s; apply(); })); q.addEventListener("input", apply); apply();
+  });
+
+  /* bestektekst kopieren */
+  $$("[data-bestek]").forEach(b => b.addEventListener("click", async () => {
+    const t = b.dataset.bestek, l = b.dataset.l || (b.dataset.l = b.textContent); let ok = true;
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const x = d.createElement("textarea"); x.value = t; x.style.cssText = "position:fixed;top:0;opacity:0"; d.body.append(x); x.select(); ok = d.execCommand("copy"); x.remove(); }
+    if (!ok) return;
+    b.textContent = b.dataset.ok; setTimeout(() => b.textContent = l, 1800);
+    try { window.umami && umami.track("bestektekst-kopie", { product: b.dataset.product }); } catch (e) {}
+  }));
+
   /* voor/na-schuif */
   $$(".ba").forEach(b => {
     let drag = false;
