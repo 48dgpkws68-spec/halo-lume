@@ -80,10 +80,11 @@ body[data-t="day"] .grain{opacity:.07;mix-blend-mode:multiply}
 .mnav{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;justify-content:center;padding:100px var(--pad) 40px;gap:2px;clip-path:circle(0% at calc(100% - 50px) 46px);transition:clip-path .9s var(--ease)}
 .menu-open .mnav{clip-path:circle(150% at calc(100% - 50px) 46px)}
 .menu-open .hdr{background:transparent;border-color:transparent;color:#F4EEE4}
-.mnav a{font:500 clamp(38px,10vw,66px)/1.1 var(--f-d);letter-spacing:-.02em}
+.mnav a{font:500 clamp(30px,min(10vw,5.9vh),66px)/1.1 var(--f-d);letter-spacing:-.02em}
 .mnav a:hover{color:var(--acc)}
 .mnav a span{color:var(--acc);font:500 12px var(--f-t);letter-spacing:.1em;vertical-align:top;margin-right:14px}
 .mnav .meta{margin-top:30px;color:var(--muted);font-size:14px}
+@media(max-width:1340px){.nav a[href*="/documentat"]{display:none}}
 @media(max-width:1180px){.nav,.hdr .lang-d{display:none}.burger{display:block}.hdr .btn{margin-left:auto}}
 @media(max-width:560px){.hdr .btn{display:none}.burger{margin-left:auto}.logo .wd{font-size:13px}}
 
